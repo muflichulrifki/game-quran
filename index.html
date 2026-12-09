@@ -144,17 +144,12 @@
         <div class="flex flex-wrap items-center gap-2">
           <label for="qari-select" class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Murottal:</label>
           <select id="qari-select" class="text-xs sm:text-sm font-medium bg-emerald-50/70 border border-emerald-200 text-emerald-950 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="ummi">Murottal Anak (Metode Ummi)</option>
             <option value="Alafasy_128kbps">Mishary Rashid Alafasy</option>
             <option value="MaherAlMuaiqly128kbps">Maher Al-Muaiqly</option>
             <option value="Abdurrahmaan_As-Sudais_192kbps">Abdurrahman As-Sudais</option>
             <option value="Ghamadi_40kbps">Saad Al-Ghamdi</option>
-            <option value="custom">Audio MP3 Kustom (Upload)</option>
           </select>
-          <label for="custom-mp3-input" class="cursor-pointer px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition inline-flex items-center gap-1.5">
-            <span>📁 Upload .MP3</span>
-            <input id="custom-mp3-input" type="file" accept=".mp3,audio/mpeg,audio/*" multiple class="hidden" />
-          </label>
-          <span id="custom-mp3-status" class="text-[11px] text-slate-500 hidden"></span>
         </div>
 
         <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm">
@@ -572,6 +567,20 @@
         ]
       },
       {
+        id: 111,
+        name: "Al-Lahab",
+        meaning: "Gejolak Api",
+        type: "Makkiyah",
+        juz: 30,
+        ayahs: [
+          { num: 1, arabic: "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ", latin: "Tabbat yadā abī lahabiw wa tabb", trans: "Binasalah kedua tangan Abu Lahab dan benar-benar binasa dia!" },
+          { num: 2, arabic: "مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ", latin: "Mā agnā ‘anhu māluhū wa mā kasab", trans: "Tidaklah berguna baginya hartanya dan apa yang dia usahakan." },
+          { num: 3, arabic: "سَيَصْلَى نَارًا ذَاتَ لَهَبٍ", latin: "Sayaṣlā nāran żāta lahab", trans: "Kelak dia akan masuk ke dalam api yang bergejolak (neraka)," },
+          { num: 4, arabic: "وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ", latin: "Wamra’atuhū ḥammālatal-ḥaṭab", trans: "dan (begitu pula) istrinya, pembawa kayu bakar (penyebar fitnah)." },
+          { num: 5, arabic: "فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ", latin: "Fī jīdihā ḥablum mim masad", trans: "Di lehernya ada tali dari sabut yang dipintal." }
+        ]
+      },
+      {
         id: 110,
         name: "An-Nasr",
         meaning: "Pertolongan",
@@ -637,6 +646,20 @@
           { num: 2, arabic: "إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ", latin: "Īlāfihim riḥlatasy-syitā’i waṣ-ṣaif", trans: "(yaitu) kebiasaan mereka bepergian pada musim dingin dan musim panas." },
           { num: 3, arabic: "فَلْيَعْبُدُوا رَبَّ هَذَا الْبَيْتِ", latin: "Falya‘budū rabba hāżal-bait", trans: "Maka hendaklah mereka menyembah Tuhan (pemilik) rumah ini (Ka'bah)," },
           { num: 4, arabic: "الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ", latin: "Allażī aṭ‘amahum min jū‘iw wa āmanahum min khauf", trans: "yang telah memberi makanan kepada mereka untuk menghilangkan lapar dan mengamankan mereka dari rasa ketakutan." }
+        ]
+      },
+      {
+        id: 105,
+        name: "Al-Fil",
+        meaning: "Gajah",
+        type: "Makkiyah",
+        juz: 30,
+        ayahs: [
+          { num: 1, arabic: "أَلَمْ تَرَ كَيْفَ فَعَلَ رَبُّكَ بِأَصْحَابِ الْفِيلِ", latin: "Alam tara kaifa fa‘ala rabbuka bi’aṣḥābil-fīl", trans: "Tidakkah engkau (Muhammad) perhatikan bagaimana Tuhanmu telah bertindak terhadap pasukan bergajah?" },
+          { num: 2, arabic: "أَلَمْ يَجْعَلْ كَيْدَهُمْ فِي تَضْلِيلٍ", latin: "Alam yaj‘al kaidahum fī taḍlīl", trans: "Bukankah Dia telah menjadikan tipu daya mereka itu sia-sia?" },
+          { num: 3, arabic: "وَأَرْسَلَ عَلَيْهِمْ طَيْرًا أَبَابِيلَ", latin: "Wa arsala ‘alaihim ṭairan abābīl", trans: "Dan Dia mengirimkan kepada mereka burung yang berbondong-bondong," },
+          { num: 4, arabic: "تَرْمِيهِمْ بِحِجَارَةٍ مِنْ سِجِّيلٍ", latin: "Tarmīhim biḥijāratim min sijjīl", trans: "yang melempari mereka dengan batu dari tanah liat yang dibakar," },
+          { num: 5, arabic: "فَجَعَلَهُمْ كَعَصْفٍ مَأْكُولٍ", latin: "Faja‘alahum ka‘aṣfim ma’kūl", trans: "sehingga mereka dijadikan-Nya seperti daun-daun yang dimakan (ulat)." }
         ]
       },
       {
@@ -898,10 +921,8 @@
       strokes: [], // array of { color, size, points: [{x, y}] }
       isDrawing: false,
       // Murottal Audio
-      qari: 'Alafasy_128kbps',
+      qari: 'ummi',
       autoPlayMurottal: true,
-      customAudioMap: {}, // key "SSSAAA" or "default" -> { url, name }
-      customAudioQueue: [],
       surahPlayQueue: [],
       // Tajwid
       tajwidSubmode: 'quiz',
@@ -996,13 +1017,36 @@
       return String(n).padStart(3, '0');
     }
 
+    const UMMI_SURAH_AUDIO = {
+      1: './audio/001.mp3',
+      78: './audio/078.mp3',
+      79: './audio/079.mp3',
+      80: './audio/080.mp3',
+      81: './audio/081.mp3',
+      82: './audio/082.mp3',
+      83: './audio/083.mp3',
+      84: './audio/084.mp3',
+      85: './audio/085.mp3',
+      86: './audio/086.mp3',
+      87: './audio/087.mp3',
+      104: './audio/104.mp3',
+      105: './audio/105.mp3',
+      106: './audio/106.mp3',
+      107: './audio/107.mp3',
+      108: './audio/108.mp3',
+      111: './audio/111.mp3',
+      112: './audio/112.mp3',
+      113: './audio/113.mp3',
+      114: './audio/114.mp3'
+    };
+
     function getQariLabel(qariId) {
       const map = {
+        ummi: 'Murottal Anak (Metode Ummi)',
         Alafasy_128kbps: 'Mishary Rashid Alafasy',
         MaherAlMuaiqly128kbps: 'Maher Al-Muaiqly',
         'Abdurrahmaan_As-Sudais_192kbps': 'Abdurrahman As-Sudais',
-        Ghamadi_40kbps: 'Saad Al-Ghamdi',
-        custom: 'Audio MP3 Kustom'
+        Ghamadi_40kbps: 'Saad Al-Ghamdi'
       };
       return map[qariId] || qariId;
     }
@@ -1024,17 +1068,19 @@
 
     function resolveAudioSource(surahId, ayahNum) {
       const key = `${pad3(surahId)}${pad3(ayahNum)}`;
-      if (state.qari === 'custom') {
-        if (state.customAudioMap[key]) {
-          return { url: state.customAudioMap[key].url, label: state.customAudioMap[key].name };
+      if (state.qari === 'ummi') {
+        if (UMMI_SURAH_AUDIO[surahId]) {
+          return {
+            url: UMMI_SURAH_AUDIO[surahId],
+            fallbackUrl: `https://everyayah.com/data/Alafasy_128kbps/${key}.mp3`,
+            label: 'Murottal Anak (Metode Ummi)',
+            isUmmiLocal: true
+          };
         }
-        if (state.customAudioMap[`s${pad3(surahId)}`]) {
-          return { url: state.customAudioMap[`s${pad3(surahId)}`].url, label: state.customAudioMap[`s${pad3(surahId)}`].name };
-        }
-        if (state.customAudioMap.default) {
-          return { url: state.customAudioMap.default.url, label: state.customAudioMap.default.name };
-        }
-        return null;
+        return {
+          url: `https://everyayah.com/data/Alafasy_128kbps/${key}.mp3`,
+          label: 'Mishary Alafasy (Audio Ummi surah ini belum tersedia)'
+        };
       }
       return {
         url: `https://everyayah.com/data/${state.qari}/${key}.mp3`,
@@ -1045,17 +1091,21 @@
     function playAyahMurottal(surah, ayah, isFromAuto = false) {
       if (!surah || !ayah) return;
       const src = resolveAudioSource(surah.id, ayah.num);
-      if (!src) {
-        if (!isFromAuto) {
-          showToast('Silakan upload file .mp3 terlebih dahulu atau pilih Qari online.', 'amber');
-        }
-        return;
+      if (!src) return;
+      murottalAudio.onerror = null;
+      if (src.fallbackUrl) {
+        murottalAudio.onerror = () => {
+          murottalAudio.onerror = null;
+          murottalAudio.src = src.fallbackUrl;
+          updatePlayerUI(`QS. ${surah.name} (${surah.id}) : Ayat ${ayah.num}`, 'Mishary Alafasy (Mode Preview)', true);
+          murottalAudio.play().catch(() => {});
+        };
       }
       murottalAudio.src = src.url;
       updatePlayerUI(`QS. ${surah.name} (${surah.id}) : Ayat ${ayah.num}`, src.label, true);
       murottalAudio.play().catch(() => {
         if (!isFromAuto) {
-          showToast('Audio tidak dapat diputar. Periksa koneksi atau file .mp3 Anda.', 'error');
+          showToast('Audio tidak dapat diputar. Periksa koneksi internet Anda.', 'error');
         }
         updatePlayerUI(`QS. ${surah.name} (${surah.id}) : Ayat ${ayah.num}`, `${src.label} (Ketuk ▶ untuk memutar)`, false);
       });
@@ -1063,8 +1113,8 @@
 
     function playSurahMurottal(surah) {
       if (!surah || !surah.ayahs || surah.ayahs.length === 0) return;
-      // If using a single custom MP3 file without per-ayah mapping, play it directly
-      if (state.qari === 'custom' && !state.customAudioMap[`${pad3(surah.id)}001`] && state.customAudioMap.default) {
+      // If using a single per-surah MP3 (Metode Ummi), play it directly
+      if (state.qari === 'ummi' && UMMI_SURAH_AUDIO[surah.id]) {
         state.surahPlayQueue = [];
         playAyahMurottal(surah, surah.ayahs[0], false);
         return;
@@ -2102,49 +2152,13 @@
       // Murottal controls
       document.getElementById('qari-select').addEventListener('change', (e) => {
         state.qari = e.target.value;
-        if (state.qari === 'custom' && Object.keys(state.customAudioMap).length === 0) {
-          showToast('Klik "Upload .MP3" untuk memilih file audio Anda.', 'amber');
-        } else {
-          showToast(`Qari diubah ke ${getQariLabel(state.qari)}`, 'emerald');
-        }
+        showToast(`Qari diubah ke ${getQariLabel(state.qari)}`, 'emerald');
       });
 
       document.getElementById('toggle-autoplay-murottal').addEventListener('change', (e) => {
         state.autoPlayMurottal = e.target.checked;
       });
 
-      document.getElementById('custom-mp3-input').addEventListener('change', (e) => {
-        const files = Array.from(e.target.files || []);
-        if (files.length === 0) return;
-        let mappedCount = 0;
-        files.forEach(file => {
-          const url = URL.createObjectURL(file);
-          const match6 = file.name.match(/(\d{3})(\d{3})/);
-          const matchSep = file.name.match(/(\d{1,3})[-_](\d{1,3})/);
-          if (match6) {
-            state.customAudioMap[`${match6[1]}${match6[2]}`] = { url, name: file.name };
-            mappedCount++;
-          } else if (matchSep) {
-            state.customAudioMap[`${pad3(matchSep[1])}${pad3(matchSep[2])}`] = { url, name: file.name };
-            mappedCount++;
-          } else {
-            state.customAudioMap.default = { url, name: file.name };
-          }
-        });
-        state.qari = 'custom';
-        document.getElementById('qari-select').value = 'custom';
-        const statusEl = document.getElementById('custom-mp3-status');
-        statusEl.classList.remove('hidden');
-        statusEl.textContent = files.length === 1
-          ? `File aktif: ${files[0].name}`
-          : `${files.length} file .mp3 dimuat (${mappedCount} terpetakan ke ayat)`;
-        showToast(`${files.length} file .mp3 berhasil dimuat!`, 'emerald');
-        if (state.autoPlayMurottal && state.customAudioMap.default) {
-          murottalAudio.src = state.customAudioMap.default.url;
-          updatePlayerUI(state.customAudioMap.default.name, 'Audio MP3 Kustom', true);
-          murottalAudio.play().catch(() => {});
-        }
-      });
 
       document.getElementById('player-toggle-btn').addEventListener('click', () => {
         if (murottalAudio.paused) {
