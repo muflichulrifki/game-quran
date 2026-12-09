@@ -178,6 +178,9 @@
       <button type="button" data-tab="write" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
         <span>✍️</span> Tulis Khat
       </button>
+      <button type="button" data-tab="tajwid" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
+        <span>🎯</span> Tajwid
+      </button>
       <button type="button" data-tab="mushaf" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
         <span>📖</span> Muraja'ah
       </button>
@@ -417,6 +420,50 @@
       <div id="write-reveal-box" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center">
         <p id="write-reveal-arabic" class="font-arabic text-3xl text-emerald-950"></p>
       </div>
+    </section>
+
+    <!-- MODE 4B: GAME TAJWID -->
+    <section id="panel-tajwid" class="game-panel hidden bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span id="tajwid-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">QS. Al-Fatihah (1) : 7</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800 mt-1">Tebak Hukum Tajwid</h2>
+          <p class="text-xs text-slate-500">Perhatikan bagian ayat yang ditandai warna emas, lalu pilih hukum tajwidnya.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button id="tajwid-submode-quiz" type="button" class="px-3 py-1.5 rounded-lg bg-white text-emerald-800 shadow-sm transition">Kuis Tajwid</button>
+            <button id="tajwid-submode-guide" type="button" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Materi Tajwid</button>
+          </div>
+          <button id="tajwid-play-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+            ▶ Dengar Ayat
+          </button>
+          <button id="tajwid-skip-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Soal Lain →
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-mode A: Kuis Tajwid -->
+      <div id="tajwid-quiz-area" class="space-y-4">
+        <div class="bg-emerald-50/60 border border-emerald-200/80 rounded-2xl p-5 text-center space-y-2">
+          <p id="tajwid-verse-arabic" class="font-arabic text-2xl sm:text-3xl text-slate-900"></p>
+          <p id="tajwid-focus-label" class="text-xs sm:text-sm font-semibold text-amber-900"></p>
+          <p id="tajwid-ref-detail" class="text-[11px] font-semibold text-emerald-800/80"></p>
+        </div>
+
+        <div id="tajwid-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div id="tajwid-feedback" class="hidden rounded-xl p-4 text-sm space-y-1"></div>
+        <div class="flex justify-end">
+          <button id="tajwid-next-btn" type="button" class="hidden px-6 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-mode B: Materi Ringkas Tajwid -->
+      <div id="tajwid-guide-area" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
     <!-- MODE 5: MURAJA'AH (DAFTAR SURAH) -->
@@ -855,7 +902,11 @@
       autoPlayMurottal: true,
       customAudioMap: {}, // key "SSSAAA" or "default" -> { url, name }
       customAudioQueue: [],
-      surahPlayQueue: []
+      surahPlayQueue: [],
+      // Tajwid
+      tajwidSubmode: 'quiz',
+      tajwidItem: null,
+      tajwidAnswered: false
     };
 
     function loadProgress() {
@@ -1709,6 +1760,158 @@
     canvas.addEventListener('pointercancel', stopDrawing);
 
     // =========================================================================
+    // 8B. MODE TAJWID (KUIS & MATERI)
+    // =========================================================================
+    const TAJWID_QUESTIONS = [
+      { surahId: 1, ayahNum: 7, focus: 'أَنْعَمْتَ', rule: 'Izhar Halqi', reason: 'Nun sukun (نْ) bertemu huruf Ain (ع) yang merupakan huruf halqi, sehingga dibaca jelas tanpa dengung.' },
+      { surahId: 106, ayahNum: 4, focus: 'مِنْ خَوْفٍ', rule: 'Izhar Halqi', reason: 'Nun sukun (نْ) bertemu huruf Kha (خ), dibaca jelas tanpa dengung.' },
+      { surahId: 113, ayahNum: 5, focus: 'حَاسِدٍ إِذَا', rule: 'Izhar Halqi', reason: 'Tanwin kasrah (دٍ) bertemu huruf Hamzah (إِ), dibaca jelas tanpa dengung.' },
+      { surahId: 106, ayahNum: 4, focus: 'جُوعٍ وَآمَنَهُمْ', rule: 'Idgham Bighunnah', reason: 'Tanwin kasrah (عٍ) bertemu huruf Waw (و), dibaca melebur disertai dengung 2 harakat.' },
+      { surahId: 104, ayahNum: 2, focus: 'مَالًا وَعَدَّدَهُ', rule: 'Idgham Bighunnah', reason: 'Tanwin fathah (لًا) bertemu huruf Waw (و), dibaca melebur disertai dengung.' },
+      { surahId: 104, ayahNum: 9, focus: 'عَمَدٍ مُمَدَّدَةٍ', rule: 'Idgham Bighunnah', reason: 'Tanwin kasrah (دٍ) bertemu huruf Mim (م), dibaca melebur disertai dengung.' },
+      { surahId: 104, ayahNum: 1, focus: 'هُمَزَةٍ لُمَزَةٍ', rule: 'Idgham Bilaghunnah', reason: 'Tanwin kasrah (ةٍ) bertemu huruf Lam (ل), dibaca melebur tanpa dengung.' },
+      { surahId: 107, ayahNum: 4, focus: 'فَوَيْلٌ لِلْمُصَلِّينَ', rule: 'Idgham Bilaghunnah', reason: 'Tanwin dammah (لٌ) bertemu huruf Lam (ل), dibaca melebur tanpa dengung.' },
+      { surahId: 113, ayahNum: 2, focus: 'مِنْ شَرِّ', rule: "Ikhfa' Haqiqi", reason: 'Nun sukun (نْ) bertemu huruf Syin (ش), dibaca samar-samar disertai dengung.' },
+      { surahId: 106, ayahNum: 4, focus: 'مِنْ جُوعٍ', rule: "Ikhfa' Haqiqi", reason: 'Nun sukun (نْ) bertemu huruf Jim (ج), dibaca samar-samar disertai dengung.' },
+      { surahId: 107, ayahNum: 5, focus: 'عَنْ صَلَاتِهِمْ', rule: "Ikhfa' Haqiqi", reason: 'Nun sukun (نْ) bertemu huruf Shad (ص), dibaca samar disertai dengung.' },
+      { surahId: 104, ayahNum: 4, focus: 'لَيُنْبَذَنَّ', rule: 'Iqlab', reason: 'Nun sukun (نْ) bertemu huruf Ba (ب), bunyi nun berubah menjadi bunyi Mim (م) disertai dengung.' },
+      { surahId: 112, ayahNum: 1, focus: 'أَحَدٌ', rule: 'Qalqalah Kubra', reason: 'Huruf Qalqalah Dal (د) berada di akhir ayat (waqaf), sehingga dipantulkan dengan kuat.' },
+      { surahId: 113, ayahNum: 1, focus: 'الْفَلَقِ', rule: 'Qalqalah Kubra', reason: 'Huruf Qalqalah Qaf (ق) berada di akhir ayat (waqaf), dibaca memantul kuat.' },
+      { surahId: 112, ayahNum: 3, focus: 'يَلِدْ', rule: 'Qalqalah Sugra', reason: 'Huruf Qalqalah Dal (د) berharakat sukun asli di tengah bacaan, dipantulkan ringan.' },
+      { surahId: 108, ayahNum: 1, focus: 'إِنَّا', rule: 'Ghunnah Musyaddadah', reason: 'Huruf Nun bertasydid (نّ) wajib dibaca mendengung selama 2 harakat.' },
+      { surahId: 114, ayahNum: 1, focus: 'النَّاسِ', rule: 'Alif Lam Syamsiyah', reason: 'Alif Lam (ال) bertemu huruf Syamsiyah Nun (ن), huruf Lam tidak dibaca dan langsung masuk ke Nun bertasydid.' },
+      { surahId: 1, ayahNum: 2, focus: 'الْعَالَمِينَ', rule: 'Alif Lam Qamariyah', reason: 'Alif Lam (ال) bertemu huruf Qamariyah Ain (ع), huruf Lam sukun dibaca jelas.' },
+      { surahId: 110, ayahNum: 1, focus: 'جَاءَ', rule: 'Mad Wajib Muttasil', reason: 'Mad asli bertemu Hamzah dalam satu kata, dibaca panjang 4–5 harakat.' },
+      { surahId: 108, ayahNum: 1, focus: 'إِنَّا أَعْطَيْنَاكَ', rule: 'Mad Jaiz Munfasil', reason: 'Mad asli di akhir kata bertemu Hamzah di kata berikutnya, dibaca panjang 4–5 harakat.' }
+    ];
+
+    const ALL_TAJWID_RULES = [
+      'Izhar Halqi', 'Idgham Bighunnah', 'Idgham Bilaghunnah', "Ikhfa' Haqiqi",
+      'Iqlab', 'Qalqalah Sugra', 'Qalqalah Kubra', 'Ghunnah Musyaddadah',
+      'Alif Lam Syamsiyah', 'Alif Lam Qamariyah', 'Mad Wajib Muttasil', 'Mad Jaiz Munfasil'
+    ];
+
+    const TAJWID_GUIDE = [
+      { title: 'Izhar Halqi', letters: 'ء هـ ع ح غ خ', desc: 'Nun sukun / tanwin dibaca jelas tanpa dengung.', ex: 'أَنْعَمْتَ • مِنْ خَوْفٍ' },
+      { title: 'Idgham Bighunnah', letters: 'ي ن م و', desc: 'Nun sukun / tanwin melebur ke huruf berikutnya dengan dengung 2 harakat.', ex: 'مَالًا وَعَدَّدَهُ' },
+      { title: 'Idgham Bilaghunnah', letters: 'ل ر', desc: 'Nun sukun / tanwin melebur ke huruf berikutnya tanpa dengung.', ex: 'هُمَزَةٍ لُمَزَةٍ' },
+      { title: "Ikhfa' Haqiqi", letters: 'ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك', desc: 'Nun sukun / tanwin dibaca samar-samar disertai dengung.', ex: 'مِنْ شَرِّ • مِنْ جُوعٍ' },
+      { title: 'Iqlab', letters: 'ب', desc: 'Nun sukun / tanwin berubah bunyi menjadi Mim (م) disertai dengung.', ex: 'لَيُنْبَذَنَّ' },
+      { title: 'Qalqalah (Sugra & Kubra)', letters: 'ق ط ب ج د', desc: 'Sugra: sukun di tengah bacaan (pantulan ringan). Kubra: di akhir ayat/waqaf (pantulan kuat).', ex: 'يَلِدْ • أَحَدٌ' },
+      { title: 'Ghunnah Musyaddadah', letters: 'نّ مّ', desc: 'Nun atau Mim bertasydid dibaca mendengung jelas 2 harakat.', ex: 'إِنَّا • ثُمَّ' },
+      { title: 'Alif Lam Syamsiyah & Qamariyah', letters: 'ال + huruf hijaiyah', desc: 'Syamsiyah: Lam lebur ke huruf bertasydid. Qamariyah: Lam sukun dibaca jelas.', ex: 'النَّاسِ • الْعَالَمِينَ' }
+    ];
+
+    function loadTajwidQuestion() {
+      const selectedId = Number(state.selectedSurahId);
+      let pool = TAJWID_QUESTIONS;
+      if (state.selectedSurahId !== 'all' && state.selectedSurahId !== 'juz30') {
+        const filtered = TAJWID_QUESTIONS.filter(q => q.surahId === selectedId);
+        if (filtered.length > 0) pool = filtered;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const surah = QURAN_DATA.find(s => s.id === chosen.surahId) || QURAN_DATA[0];
+      const ayah = surah.ayahs.find(a => a.num === chosen.ayahNum) || surah.ayahs[0];
+
+      const distractors = shuffleArray(ALL_TAJWID_RULES.filter(r => r !== chosen.rule)).slice(0, 3);
+      const options = shuffleArray([chosen.rule, ...distractors]);
+
+      state.tajwidItem = { ...chosen, surah, ayah, options };
+      state.tajwidAnswered = false;
+      renderTajwid();
+
+      if (state.autoPlayMurottal && state.activeTab === 'tajwid' && state.tajwidSubmode === 'quiz') {
+        playAyahMurottal(surah, ayah, true);
+      }
+    }
+
+    function renderTajwid() {
+      const quizArea = document.getElementById('tajwid-quiz-area');
+      const guideArea = document.getElementById('tajwid-guide-area');
+
+      if (state.tajwidSubmode === 'guide') {
+        quizArea.classList.add('hidden');
+        guideArea.classList.remove('hidden');
+        guideArea.innerHTML = '';
+        TAJWID_GUIDE.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl border border-emerald-900/10 bg-emerald-50/30 space-y-1.5';
+          card.innerHTML = `
+            <h3 class="font-bold text-sm text-emerald-900">${item.title}</h3>
+            <p class="text-xs font-semibold text-amber-800">Huruf: <span class="font-arabic text-base">${item.letters}</span></p>
+            <p class="text-xs text-slate-600">${item.desc}</p>
+            <p class="font-arabic text-lg text-slate-900 pt-1">${item.ex}</p>
+          `;
+          guideArea.appendChild(card);
+        });
+        return;
+      }
+
+      quizArea.classList.remove('hidden');
+      guideArea.classList.add('hidden');
+
+      const item = state.tajwidItem;
+      if (!item) return;
+
+      document.getElementById('tajwid-badge').textContent = `QS. ${item.surah.name} (${item.surah.id}) : ${item.ayah.num}`;
+      document.getElementById('tajwid-ref-detail').textContent = `Referensi: ${formatAyahRef(item.surah, item.ayah)}`;
+      document.getElementById('tajwid-focus-label').textContent = `Fokus hukum tajwid pada lafaz: ${item.focus}`;
+
+      const verseEl = document.getElementById('tajwid-verse-arabic');
+      const safeFocus = item.focus;
+      if (item.ayah.arabic.includes(safeFocus)) {
+        const parts = item.ayah.arabic.split(safeFocus);
+        verseEl.innerHTML = `${parts[0]}<span class="bg-amber-100 text-amber-950 px-2 py-0.5 rounded-xl border border-amber-300 shadow-sm">${safeFocus}</span>${parts.slice(1).join(safeFocus)}`;
+      } else {
+        verseEl.textContent = item.ayah.arabic;
+      }
+
+      const optBox = document.getElementById('tajwid-options');
+      optBox.innerHTML = '';
+      item.options.forEach(ruleName => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-500 hover:bg-emerald-50 text-sm sm:text-base font-semibold text-slate-800 transition text-left';
+        btn.textContent = ruleName;
+        btn.addEventListener('click', () => {
+          if (state.tajwidAnswered) return;
+          state.tajwidAnswered = true;
+          const isCorrect = ruleName === item.rule;
+          const fb = document.getElementById('tajwid-feedback');
+          fb.classList.remove('hidden');
+
+          Array.from(optBox.children).forEach((childBtn, idx) => {
+            const r = item.options[idx];
+            if (r === item.rule) {
+              childBtn.className = 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-sm sm:text-base font-bold text-emerald-900 transition text-left';
+            } else if (childBtn === btn && !isCorrect) {
+              childBtn.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-sm sm:text-base font-semibold text-rose-900 transition text-left';
+            } else {
+              childBtn.className = 'p-4 rounded-2xl border border-slate-200 bg-slate-50 text-sm sm:text-base text-slate-400 transition text-left';
+            }
+          });
+
+          if (isCorrect) {
+            playSuccessSound();
+            addScore(20);
+            fb.className = 'rounded-xl p-4 text-sm space-y-1 bg-emerald-50 text-emerald-900 border border-emerald-200';
+            fb.innerHTML = `<p class="font-bold">Benar! Hukumnya adalah ${item.rule} (+20 Poin).</p><p class="text-xs">${item.reason}</p>`;
+          } else {
+            playErrorSound();
+            resetStreak();
+            fb.className = 'rounded-xl p-4 text-sm space-y-1 bg-rose-50 text-rose-900 border border-rose-200';
+            fb.innerHTML = `<p class="font-bold">Kurang tepat. Jawaban yang benar: ${item.rule}.</p><p class="text-xs">${item.reason}</p>`;
+          }
+          document.getElementById('tajwid-next-btn').classList.remove('hidden');
+        });
+        optBox.appendChild(btn);
+      });
+
+      document.getElementById('tajwid-feedback').classList.add('hidden');
+      document.getElementById('tajwid-next-btn').classList.add('hidden');
+    }
+
+    // =========================================================================
     // 9. MODE 5: MURAJA'AH
     // =========================================================================
     function renderMushaf() {
@@ -1844,6 +2047,7 @@
       loadContinueQuestion();
       loadFillQuestion();
       loadWriteItem();
+      loadTajwidQuestion();
 
       // Header sound toggle
       document.getElementById('btn-sound').addEventListener('click', () => {
@@ -1880,6 +2084,7 @@
         loadContinueQuestion();
         loadFillQuestion();
         loadWriteItem();
+        loadTajwidQuestion();
         if (state.activeTab === 'mushaf') renderMushaf();
 
         if (state.autoPlayMurottal && val !== 'all' && val !== 'juz30') {
@@ -1965,6 +2170,25 @@
       });
       document.getElementById('write-play-btn').addEventListener('click', () => {
         if (state.writeItem) playAyahMurottal(state.writeItem.surah, state.writeItem.ayah, false);
+      });
+
+      // Tajwid listeners
+      document.getElementById('tajwid-submode-quiz').addEventListener('click', () => {
+        state.tajwidSubmode = 'quiz';
+        document.getElementById('tajwid-submode-quiz').className = 'px-3 py-1.5 rounded-lg bg-white text-emerald-800 shadow-sm transition';
+        document.getElementById('tajwid-submode-guide').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        renderTajwid();
+      });
+      document.getElementById('tajwid-submode-guide').addEventListener('click', () => {
+        state.tajwidSubmode = 'guide';
+        document.getElementById('tajwid-submode-guide').className = 'px-3 py-1.5 rounded-lg bg-white text-emerald-800 shadow-sm transition';
+        document.getElementById('tajwid-submode-quiz').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        renderTajwid();
+      });
+      document.getElementById('tajwid-skip-btn').addEventListener('click', loadTajwidQuestion);
+      document.getElementById('tajwid-next-btn').addEventListener('click', loadTajwidQuestion);
+      document.getElementById('tajwid-play-btn').addEventListener('click', () => {
+        if (state.tajwidItem) playAyahMurottal(state.tajwidItem.surah, state.tajwidItem.ayah, false);
       });
 
       // Latin & Translation toggles
