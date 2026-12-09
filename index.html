@@ -144,10 +144,10 @@
         <div class="flex flex-wrap items-center gap-2">
           <label for="qari-select" class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Murottal:</label>
           <select id="qari-select" class="text-xs sm:text-sm font-medium bg-emerald-50/70 border border-emerald-200 text-emerald-950 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="Abdurrahmaan_As-Sudais_192kbps" selected>Abdurrahman As-Sudais</option>
             <option value="ummi">Murottal Anak (Metode Ummi)</option>
             <option value="Alafasy_128kbps">Mishary Rashid Alafasy</option>
             <option value="MaherAlMuaiqly128kbps">Maher Al-Muaiqly</option>
-            <option value="Abdurrahmaan_As-Sudais_192kbps">Abdurrahman As-Sudais</option>
             <option value="Ghamadi_40kbps">Saad Al-Ghamdi</option>
           </select>
         </div>
@@ -156,6 +156,11 @@
           <input id="toggle-autoplay-murottal" type="checkbox" checked class="w-4 h-4 accent-emerald-700 rounded" />
           <span class="text-slate-700 font-medium">Putar Otomatis saat Surah/Ayat Dipilih</span>
         </label>
+
+        <div id="ummi-info-banner" class="hidden w-full text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 flex items-center gap-2">
+          <span>ℹ️</span>
+          <span><strong>Info Metode Ummi:</strong> Audio tidak bisa dipotong per ayat, jadi diputar/diulang <strong>1 surah penuh</strong>.</span>
+        </div>
       </div>
     </section>
 
@@ -921,7 +926,7 @@
       strokes: [], // array of { color, size, points: [{x, y}] }
       isDrawing: false,
       // Murottal Audio
-      qari: 'ummi',
+      qari: 'Abdurrahmaan_As-Sudais_192kbps',
       autoPlayMurottal: true,
       surahPlayQueue: [],
       // Tajwid
@@ -1119,8 +1124,14 @@
           murottalAudio.play().catch(() => {});
         };
       }
+      const playerTitle = src.isUmmiLocal
+        ? `QS. ${surah.name} (${surah.id}) — 1 Surah Penuh`
+        : `QS. ${surah.name} (${surah.id}) : Ayat ${ayah.num}`;
+      const playerSubtitle = src.isUmmiLocal
+        ? `${src.label} • Tidak potong per ayat (1 surah penuh)`
+        : src.label;
       murottalAudio.src = src.url;
-      updatePlayerUI(`QS. ${surah.name} (${surah.id}) : Ayat ${ayah.num}`, src.label, true);
+      updatePlayerUI(playerTitle, playerSubtitle, true);
       murottalAudio.play().catch(() => {
         if (!isFromAuto) {
           showToast('Audio tidak dapat diputar. Periksa koneksi internet Anda.', 'error');
@@ -2170,7 +2181,14 @@
       // Murottal controls
       document.getElementById('qari-select').addEventListener('change', (e) => {
         state.qari = e.target.value;
-        showToast(`Qari diubah ke ${getQariLabel(state.qari)}`, 'emerald');
+        const ummiBanner = document.getElementById('ummi-info-banner');
+        if (state.qari === 'ummi') {
+          ummiBanner.classList.remove('hidden');
+          showToast('Metode Ummi: audio tidak bisa dipotong per ayat, jadi diputar/diulang 1 surah penuh.', 'amber');
+        } else {
+          ummiBanner.classList.add('hidden');
+          showToast(`Qari diubah ke ${getQariLabel(state.qari)}`, 'emerald');
+        }
       });
 
       document.getElementById('toggle-autoplay-murottal').addEventListener('change', (e) => {
