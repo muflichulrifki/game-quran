@@ -7,22 +7,54 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/amiri@5.0.8/index.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --emerald-deep: #064e3b;
       --emerald-mid: #047857;
       --gold-accent: #d97706;
-      --parchment: #fdfbf7;
+      --parchment: #fbf8f1;
     }
 
     body {
-      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
       background-color: var(--parchment);
       color: #1e293b;
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.06) 0%, transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(217, 119, 6, 0.07) 0%, transparent 40%);
+        radial-gradient(circle at 10% 8%, rgba(16, 185, 129, 0.11) 0%, transparent 38%),
+        radial-gradient(circle at 90% 18%, rgba(245, 158, 11, 0.10) 0%, transparent 35%),
+        radial-gradient(circle at 82% 88%, rgba(13, 148, 136, 0.09) 0%, transparent 40%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23059669' stroke-opacity='0.045' stroke-width='1'%3E%3Cpath d='M30 5L36.5 23.5L55 30L36.5 36.5L30 55L23.5 36.5L5 30L23.5 23.5Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E");
       min-height: 100vh;
+    }
+
+    @keyframes panelEnter {
+      0% { opacity: 0; transform: translateY(8px) scale(0.992); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .game-panel:not(.hidden) {
+      animation: panelEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .mushaf-box {
+      background: linear-gradient(135deg, rgba(236, 253, 245, 0.85) 0%, rgba(254, 249, 235, 0.85) 100%);
+      border: 1px solid rgba(5, 150, 105, 0.18);
+      box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.7);
+    }
+
+    .tile-3d {
+      box-shadow: 0 3px 0 rgba(6, 78, 59, 0.16);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .tile-3d:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 rgba(6, 78, 59, 0.2);
+    }
+    .tile-3d:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(6, 78, 59, 0.16);
     }
 
     .font-arabic {
@@ -72,50 +104,53 @@
 </head>
 <body class="antialiased selection:bg-emerald-100 selection:text-emerald-900">
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-emerald-950 text-white shadow-md">
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg shadow-emerald-950/15">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-inner text-emerald-950 shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 flex items-center justify-center shadow-md shadow-amber-500/20 text-emerald-950 shrink-0 ring-2 ring-amber-300/30">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M12 2L14.8 7.6L21 8.5L16.5 12.9L17.6 19.1L12 16.2L6.4 19.1L7.5 12.9L3 8.5L9.2 7.6L12 2Z" stroke-linejoin="round"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight flex items-center gap-2">
             Hafidz &amp; Khat
-            <span id="rank-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">Pemula</span>
+            <span id="rank-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40 backdrop-blur-sm">Pemula</span>
           </h1>
-          <p class="text-xs text-emerald-200/80">Game Hafalan &amp; Tulisan Ayat Al-Qur'an</p>
+          <p class="text-xs text-emerald-100/80">Game Hafalan, Tajwid &amp; Tulisan Ayat Al-Qur'an</p>
         </div>
       </div>
 
       <!-- Stats & Controls -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="flex items-center gap-1.5 bg-emerald-900/80 border border-emerald-700/60 px-2.5 py-1.5 rounded-lg text-xs font-semibold">
-          <span class="text-amber-400">★</span>
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+          <span class="text-amber-300">★</span>
           <span id="stat-score">0</span>
-          <span class="text-emerald-300/70 hidden sm:inline">Poin</span>
+          <span class="text-emerald-200/80 hidden sm:inline">Poin</span>
         </div>
-        <div class="flex items-center gap-1.5 bg-emerald-900/80 border border-emerald-700/60 px-2.5 py-1.5 rounded-lg text-xs font-semibold" title="Kombo Benar Beruntun">
-          <span class="text-orange-400">🔥</span>
+        <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm" title="Kombo Benar Beruntun">
+          <span class="text-orange-300">🔥</span>
           <span id="stat-streak">0</span>
         </div>
-        <div class="flex items-center gap-1.5 bg-emerald-900/80 border border-emerald-700/60 px-2.5 py-1.5 rounded-lg text-xs font-semibold" title="Ayat Dikuasai">
+        <div class="flex items-center gap-1.5 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm" title="Ayat Dikuasai">
           <span class="text-emerald-300">✓</span>
           <span id="stat-mastered">0/37</span>
         </div>
-        <button id="btn-sound" type="button" class="p-2 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-700/60 text-emerald-100 transition" title="Suara Efek">
+        <button id="btn-sound" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-emerald-50 transition" title="Suara Efek">
           <span id="sound-icon">🔊</span>
         </button>
       </div>
     </div>
-    <div class="islamic-border"></div>
+    <!-- Subtle Hafalan Progress Bar -->
+    <div class="w-full h-1 bg-emerald-950/60">
+      <div id="mastered-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+    </div>
   </header>
 
   <!-- Main Container -->
   <main class="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4">
     <!-- Filter & Settings Bar -->
-    <section class="bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-3 sm:p-4 flex flex-col gap-3">
+    <section class="bg-white/90 backdrop-blur-md rounded-3xl border border-emerald-900/10 shadow-md shadow-emerald-950/5 p-3.5 sm:p-4 flex flex-col gap-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2 sm:gap-3">
         <label for="surah-select" class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Pilih Surah:</label>
@@ -165,23 +200,26 @@
     </section>
 
     <!-- Mode Navigation Tabs -->
-    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Mode Permainan">
-      <button type="button" data-tab="arrange" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-800 text-white shadow-sm">
+    <nav class="bg-white/85 backdrop-blur-md p-1.5 rounded-2xl border border-emerald-900/10 shadow-sm flex items-center gap-1.5 overflow-x-auto no-scrollbar" aria-label="Mode Permainan">
+      <button type="button" data-tab="arrange" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20">
         <span>🧩</span> Susun Ayat
       </button>
-      <button type="button" data-tab="continue" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
+      <button type="button" data-tab="continue" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-teal-50 hover:text-teal-800">
         <span>🔗</span> Sambung Ayat
       </button>
-      <button type="button" data-tab="fill" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
+      <button type="button" data-tab="fill" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-amber-50 hover:text-amber-800">
         <span>⌨️</span> Lengkapi &amp; Ketik
       </button>
-      <button type="button" data-tab="write" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
+      <button type="button" data-tab="write" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-indigo-50 hover:text-indigo-800">
         <span>✍️</span> Tulis Khat
       </button>
-      <button type="button" data-tab="tajwid" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
+      <button type="button" data-tab="tajwid" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-rose-50 hover:text-rose-800">
         <span>🎯</span> Tajwid
       </button>
-      <button type="button" data-tab="mushaf" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50">
+      <button type="button" data-tab="makhraj" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-sky-50 hover:text-sky-800">
+        <span>🗣️</span> Makhorijul Huruf
+      </button>
+      <button type="button" data-tab="mushaf" class="tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">
         <span>📖</span> Muraja'ah
       </button>
     </nav>
@@ -190,7 +228,7 @@
     <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl text-sm font-semibold text-white transition-all"></div>
 
     <!-- MODE 1: SUSUN AYAT -->
-    <section id="panel-arrange" class="game-panel bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-5">
+    <section id="panel-arrange" class="game-panel bg-white/95 backdrop-blur-sm rounded-3xl border border-emerald-900/10 border-t-4 border-t-emerald-600 shadow-lg shadow-emerald-950/5 p-4 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span id="arrange-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">QS. Al-Fatihah : 1</span>
@@ -211,7 +249,7 @@
       </div>
 
       <!-- Clue Box -->
-      <div id="arrange-clue" class="bg-emerald-50/60 border border-emerald-100 rounded-xl p-3.5 space-y-1">
+      <div id="arrange-clue" class="mushaf-box rounded-2xl p-4 space-y-1.5">
         <p id="arrange-ref-detail" class="text-[11px] font-semibold text-emerald-800/80"></p>
         <p id="arrange-translation" class="text-sm text-emerald-950 font-medium"></p>
         <p id="arrange-latin" class="text-xs text-emerald-700 italic"></p>
@@ -247,7 +285,7 @@
     </section>
 
     <!-- MODE 2: SAMBUNG AYAT -->
-    <section id="panel-continue" class="game-panel hidden bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-5">
+    <section id="panel-continue" class="game-panel hidden bg-white/95 backdrop-blur-sm rounded-3xl border border-teal-900/10 border-t-4 border-t-teal-600 shadow-lg shadow-teal-950/5 p-4 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span id="continue-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Estafet Hafalan</span>
@@ -284,7 +322,7 @@
     </section>
 
     <!-- MODE 3: LENGKAPI & KETIK AYAT -->
-    <section id="panel-fill" class="game-panel hidden bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-5">
+    <section id="panel-fill" class="game-panel hidden bg-white/95 backdrop-blur-sm rounded-3xl border border-amber-900/10 border-t-4 border-t-amber-500 shadow-lg shadow-amber-950/5 p-4 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span id="fill-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">QS. Al-Ikhlas : 1</span>
@@ -355,7 +393,7 @@
     </section>
 
     <!-- MODE 4: TULIS KHAT (CANVAS) -->
-    <section id="panel-write" class="game-panel hidden bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-4">
+    <section id="panel-write" class="game-panel hidden bg-white/95 backdrop-blur-sm rounded-3xl border border-indigo-900/10 border-t-4 border-t-indigo-600 shadow-lg shadow-indigo-950/5 p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span id="write-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Latihan Khat &amp; Hafalan Tulisan</span>
@@ -423,7 +461,7 @@
     </section>
 
     <!-- MODE 4B: GAME TAJWID -->
-    <section id="panel-tajwid" class="game-panel hidden bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-5">
+    <section id="panel-tajwid" class="game-panel hidden bg-white/95 backdrop-blur-sm rounded-3xl border border-rose-900/10 border-t-4 border-t-rose-600 shadow-lg shadow-rose-950/5 p-4 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <span id="tajwid-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">QS. Al-Fatihah (1) : 7</span>
@@ -466,8 +504,60 @@
       <div id="tajwid-guide-area" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
     </section>
 
+    <!-- MODE 4C: MAKHORIJUL HURUF -->
+    <section id="panel-makhraj" class="game-panel hidden bg-white/95 backdrop-blur-sm rounded-3xl border border-sky-900/10 border-t-4 border-t-sky-600 shadow-lg shadow-sky-950/5 p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <span class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Fashahah &amp; Pengucapan</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800 mt-1">Makhorijul Huruf (Tempat Keluarnya Huruf)</h2>
+          <p class="text-xs text-slate-500">Pelajari posisi tenggorokan, lidah, bibir, dan rongga hidung agar bacaan Al-Qur'an tepat &amp; fasih.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button id="makhraj-submode-guide" type="button" class="px-3 py-1.5 rounded-lg bg-white text-sky-800 shadow-sm transition">Panduan Huruf</button>
+            <button id="makhraj-submode-quiz" type="button" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Kuis Makhraj</button>
+          </div>
+          <button id="makhraj-skip-btn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            Soal Lain →
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-mode A: Panduan 5 Makhraj Utama -->
+      <div id="makhraj-guide-area" class="space-y-4">
+        <div id="makhraj-filter-bar" class="flex flex-wrap gap-1.5">
+          <button type="button" data-makhraj="all" class="makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition">Semua (5 Makhraj)</button>
+          <button type="button" data-makhraj="jauf" class="makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 transition">1. Al-Jauf (Rongga)</button>
+          <button type="button" data-makhraj="halq" class="makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 transition">2. Al-Halq (Tenggorokan)</button>
+          <button type="button" data-makhraj="lisan" class="makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 transition">3. Al-Lisan (Lidah)</button>
+          <button type="button" data-makhraj="syafatan" class="makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 transition">4. Asy-Syafatan (Bibir)</button>
+          <button type="button" data-makhraj="khaisyum" class="makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 transition">5. Al-Khaisyum (Hidung)</button>
+        </div>
+
+        <div id="makhraj-zone-summary" class="mushaf-box rounded-2xl p-3.5 text-xs sm:text-sm text-slate-700"></div>
+        <div id="makhraj-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+
+      <!-- Sub-mode B: Kuis Makhorijul Huruf -->
+      <div id="makhraj-quiz-area" class="hidden space-y-4">
+        <div class="mushaf-box rounded-2xl p-5 text-center space-y-2">
+          <p id="makhraj-quiz-arabic" class="font-arabic text-4xl sm:text-5xl text-sky-900"></p>
+          <p id="makhraj-quiz-question" class="text-sm sm:text-base font-bold text-slate-800"></p>
+          <p id="makhraj-quiz-hint" class="text-xs text-slate-500"></p>
+        </div>
+
+        <div id="makhraj-quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="makhraj-quiz-feedback" class="hidden rounded-xl p-4 text-sm space-y-1"></div>
+        <div class="flex justify-end">
+          <button id="makhraj-next-btn" type="button" class="hidden px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- MODE 5: MURAJA'AH (DAFTAR SURAH) -->
-    <section id="panel-mushaf" class="game-panel hidden bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-4 sm:p-6 space-y-4">
+    <section id="panel-mushaf" class="game-panel hidden bg-white/95 backdrop-blur-sm rounded-3xl border border-emerald-900/10 border-t-4 border-t-amber-600 shadow-lg shadow-emerald-950/5 p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-slate-800">Mushaf Mini &amp; Progres Hafalan</h2>
@@ -932,7 +1022,12 @@
       // Tajwid
       tajwidSubmode: 'quiz',
       tajwidItem: null,
-      tajwidAnswered: false
+      tajwidAnswered: false,
+      // Makhorijul Huruf
+      makhrajSubmode: 'guide',
+      makhrajFilter: 'all',
+      makhrajQuizItem: null,
+      makhrajAnswered: false
     };
 
     function loadProgress() {
@@ -1244,6 +1339,11 @@
       else if (state.score >= 250 || masteredCount >= 18) rank = 'Qari Tekun';
       else if (state.score >= 100 || masteredCount >= 7) rank = 'Pelajar Aktif';
       document.getElementById('rank-badge').textContent = rank;
+
+      const totalAyahs = Math.max(1, getTotalLoadedAyahs());
+      const pct = Math.min(100, Math.round((masteredCount / totalAyahs) * 100));
+      const bar = document.getElementById('mastered-progress-bar');
+      if (bar) bar.style.width = `${pct}%`;
     }
 
     function markMastered(surahId, ayahNum) {
@@ -2057,17 +2157,458 @@
     }
 
     // =========================================================================
+    // 9B. MAKHORIJUL HURUF (PANDUAN & KUIS)
+    // =========================================================================
+    const MAKHRAJ_ZONES = {
+      all: 'Terdapat <strong>5 tempat utama</strong> keluarnya huruf hijaiyah: <strong>Al-Jauf</strong> (rongga mulut/tenggorokan), <strong>Al-Halq</strong> (tenggorokan), <strong>Al-Lisan</strong> (lidah), <strong>Asy-Syafatan</strong> (dua bibir), dan <strong>Al-Khaisyum</strong> (pangkal hidung).',
+      jauf: '<strong>1. Al-Jauf (الجوف):</strong> Rongga mulut dan rongga tenggorokan. Menjadi tempat keluarnya 3 huruf mad (panjang): Alif (ا), Wau sukun (وْ), dan Ya sukun (يْ).',
+      halq: '<strong>2. Al-Halq (الحلق):</strong> Tenggorokan. Terbagi menjadi 3 bagian: pangkal (bawah), tengah, dan ujung (atas) tenggorokan untuk 6 huruf Izhar.',
+      lisan: '<strong>3. Al-Lisan (اللسان):</strong> Lidah. Merupakan makhraj terbanyak (18 huruf), terbagi menjadi pangkal lidah, tengah lidah, tepi lidah, dan ujung lidah.',
+      syafatan: '<strong>4. Asy-Syafatan (الشفتان):</strong> Dua bibir. Tempat keluarnya 4 huruf: Fa (ف), Ba (ب), Mim (م), dan Wau berharakat (و).',
+      khaisyum: '<strong>5. Al-Khaisyum (الخيشوم):</strong> Pangkal hidung bagian dalam. Tempat keluarnya suara dengung (Ghunnah) pada Nun bertasydid (نّ), Mim bertasydid (مّ), Idgham Bighunnah, dan Ikhfa.'
+    };
+
+    const MAKHRAJ_DATA = [
+      {
+        zone: 'jauf', zoneLabel: 'Al-Jauf (Rongga)',
+        letters: 'ا  وْ  يْ', name: 'Huruf Mad (Alif, Wau, Ya)',
+        sifat: 'Panjang 2–6 harakat',
+        location: 'Rongga tenggorokan hingga rongga mulut yang terbuka bebas.',
+        howTo: 'Alirkan suara dengan lembut tanpa menekan lidah atau bibir; buka mulut untuk Alif (ā), monyongkan bibir untuk Wau (ū), turunkan rahang untuk Ya (ī).',
+        mistake: 'Memutus suara terlalu cepat atau mengeluarkan dengung dari hidung saat membaca mad.',
+        example: 'نُوحِيهَا (QS. Hud: 49)', speakText: 'آ أُو إِي'
+      },
+      {
+        zone: 'halq', zoneLabel: 'Al-Halq (Pangkal)',
+        letters: 'ء  هـ', name: 'Hamzah & Ha Besar',
+        sifat: 'Ringan / Tarqiq',
+        location: 'Pangkal tenggorokan (bagian terdalam dekat pita suara / dada).',
+        howTo: 'Hamzah (ء) diucapkan tegas dengan menutup lalu membuka pita suara; Ha (هـ) diucapkan lembut dari dada/pangkal tenggorokan tanpa serak.',
+        mistake: 'Mengucapkan هـ terlalu tipis seperti "h" angin biasa atau tertukar dengan ح.',
+        example: 'اهْدِنَا (QS. Al-Fatihah: 6)', speakText: 'أَ هَ'
+      },
+      {
+        zone: 'halq', zoneLabel: 'Al-Halq (Tengah)',
+        letters: 'ع  ح', name: "'Ain & Ha Kecil",
+        sifat: 'Tarqiq / Bersih',
+        location: 'Tengah tenggorokan (katup tenggorokan sedikit menyempit).',
+        howTo: "Tekan lembut bagian tengah tenggorokan: ح mengalirkan napas bersih seperti mengembuskan kaca, ع mengalirkan suara bening tanpa sengau di hidung.",
+        mistake: "Membaca ع seperti Hamzah ('a) atau memasukkan suara ke hidung.",
+        example: 'الْعَالَمِينَ (QS. Al-Fatihah: 2)', speakText: 'عَ حَ'
+      },
+      {
+        zone: 'halq', zoneLabel: 'Al-Halq (Ujung)',
+        letters: 'غ  خ', name: 'Ghain & Kha',
+        sifat: 'Tebal / Tafkhim',
+        location: 'Ujung tenggorokan bagian atas (dekat anak lidah / akar lidah).',
+        howTo: 'Angkat pangkal lidah agar suara terdengar tebal (tafkhim). Kha (خ) disertai gesekan halus di tenggorokan atas, Ghain (غ) bergetar lembut tanpa mendengkur kasar.',
+        mistake: 'Mengucapkan خ terlalu kasar seperti orang berdahak keras atau membaca غ terlalu tipis.',
+        example: 'غَيْرِ الْمَغْضُوبِ (QS. Al-Fatihah: 7)', speakText: 'غَ خَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Pangkal)',
+        letters: 'ق', name: 'Qaf',
+        sifat: 'Tafkhim & Qalqalah',
+        location: 'Pangkal lidah paling belakang menempel pada langit-langit lunak.',
+        howTo: 'Tempelkan pangkal lidah ke langit-langit belakang, lalu lepaskan dengan bunyi tebal ("Qo"). Jika sukun, pantulkan (Qalqalah).',
+        mistake: 'Mengucapkan ق terlalu ke depan sehingga terdengar seperti ك (Kaf).',
+        example: 'قُلْ هُوَ اللَّهُ (QS. Al-Ikhlas: 1)', speakText: 'قَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Pangkal)',
+        letters: 'ك', name: 'Kaf',
+        sifat: 'Tipis & Hams',
+        location: 'Pangkal lidah sedikit lebih ke depan dari Qaf, menempel pada langit-langit keras-lunak.',
+        howTo: 'Tempelkan pangkal lidah agak maju lalu lepaskan dengan sedikit embusan napas (Hams) tanpa menebalkan suara.',
+        mistake: 'Mengucapkan ك tanpa embusan napas sama sekali atau terlalu tebal seperti Qaf.',
+        example: 'إِيَّاكَ نَعْبُدُ (QS. Al-Fatihah: 5)', speakText: 'كَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Tengah)',
+        letters: 'ج  ش  ي', name: 'Jim, Syin, Ya',
+        sifat: 'Tengah Lidah',
+        location: 'Bagian tengah lidah terangkat ke langit-langit bagian atas.',
+        howTo: 'Jim (ج) menempel rapat lalu lepas (pantul saat sukun); Syin (ش) menyebarkan udara lembut (Tafasysyi); Ya (ي) berharakat mengalir halus tanpa gesekan keras.',
+        mistake: 'Membaca ج terlalu berdesis seperti "j" bahasa Inggris atau mencampurinya dengan angin.',
+        example: 'الْحَجِّ / الشَّمْسِ', speakText: 'جَ شَ يَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Tepi)',
+        letters: 'ض', name: 'Dhad',
+        sifat: 'Tafkhim & Istithalah',
+        location: 'Salah satu atau kedua tepi lidah menempel pada gigi geraham atas.',
+        howTo: 'Rapatkan tepi lidah ke geraham atas, penuhi rongga mulut dengan suara tebal, dan alirkan sedikit memanjang (Istithalah) tanpa memantulkannya.',
+        mistake: 'Membaca ض persis seperti د (Dal) tebal atau memantulkannya saat sukun.',
+        example: 'وَلَا الضَّالِّينَ (QS. Al-Fatihah: 7)', speakText: 'ضَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Ujung-Tepi)',
+        letters: 'ل', name: 'Lam',
+        sifat: 'Mengalir lembut',
+        location: 'Tepi ujung lidah bagian depan menempel pada gusi gigi-gigi atas.',
+        howTo: 'Tempelkan ujung lidah ke gusi atas; tipis (Tarqiq) pada umumnya dan tebal (Tafkhim) pada lafaz Allah setelah fathah/dhammah.',
+        mistake: 'Menarik lidah terlalu ke belakang sehingga semua huruf Lam terdengar tebal.',
+        example: 'الْحَمْدُ لِلَّهِ (QS. Al-Fatihah: 2)', speakText: 'لَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Ujung)',
+        letters: 'ن  ر', name: 'Nun & Ra',
+        sifat: 'Ujung Lidah',
+        location: 'Ujung lidah menempel pada gusi gigi seri atas (Ra sedikit lebih masuk ke punggung ujung lidah).',
+        howTo: 'Untuk Ra (ر), getarkan ujung lidah cukup 1–2 getaran halus (jangan berlebihan). Ra dibaca tebal saat fathah/dhammah, dan tipis saat kasrah.',
+        mistake: 'Menggetarkan Ra terlalu banyak (takrir berlebihan) seperti bunyi "rrrrr".',
+        example: 'الرَّحْمَنِ الرَّحِيمِ (QS. Al-Fatihah: 3)', speakText: 'نَ رَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Ujung-Gusi)',
+        letters: 'ط  د  ت', name: 'Tha, Dal, Ta',
+        sifat: 'Gusi Gigi Seri Atas',
+        location: 'Punggung ujung lidah menempel pada pangkal gigi seri atas (gusi dalam).',
+        howTo: 'Tha (ط) tebal penuh & memantul saat sukun; Dal (د) tipis & memantul saat sukun; Ta (ت) tipis & memiliki embusan napas lembut (Hams).',
+        mistake: 'Menyamakan bunyi ط dengan ت, atau membaca ت dengan bunyi "ch" yang berlebihan.',
+        example: 'الصِّرَاطَ (QS. Al-Fatihah: 6)', speakText: 'طَ دَ تَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Desis)',
+        letters: 'ص  ز  س', name: 'Shad, Zai, Sin',
+        sifat: 'Shafir (Berdengung/Desis)',
+        location: 'Ujung lidah berada di balik gigi seri bawah, suara keluar melewati celah gigi seri atas & bawah.',
+        howTo: 'Shad (ص) diucapkan tebal dengan mengangkat pangkal lidah; Sin (س) dan Zai (ز) tipis dan jernih.',
+        mistake: 'Mengucapkan ص tipis seperti س sehingga makna ayat bisa berubah.',
+        example: 'الصِّرَاطَ الْمُسْتَقِيمَ', speakText: 'صَ زَ سَ'
+      },
+      {
+        zone: 'lisan', zoneLabel: 'Al-Lisan (Ujung Gigi)',
+        letters: 'ظ  ذ  ث', name: 'Zha, Dzal, Tsa',
+        sifat: 'Ujung Lidah + Gigi Atas',
+        location: 'Ujung lidah menyentuh lembut ujung (tepi) gigi seri atas.',
+        howTo: 'Keluarkan sedikit ujung lidah menyentuh ujung gigi atas: Zha (ظ) tebal, Dzal (ذ) tipis bersuara, Tsa (ث) tipis berdesis halus.',
+        mistake: 'Membaca ذ seperti ز (Zai) atau ث seperti س (Sin) karena lidah tidak menyentuh ujung gigi.',
+        example: 'الَّذِينَ / كَوْثَرَ', speakText: 'ظَ ذَ ثَ'
+      },
+      {
+        zone: 'syafatan', zoneLabel: 'Asy-Syafatan (Bibir)',
+        letters: 'ف', name: 'Fa',
+        sifat: 'Bibir Bawah + Gigi Atas',
+        location: 'Perut bibir bawah bagian dalam menempel ringan pada ujung gigi seri atas.',
+        howTo: 'Tempelkan gigi seri atas ke bagian dalam bibir bawah lalu alirkan udara lembut tanpa menutup rapat.',
+        mistake: 'Menutup kedua bibir terlalu rapat sehingga terdengar seperti huruf "p".',
+        example: 'فِي جِيدِهَا (QS. Al-Masad: 5)', speakText: 'فَ'
+      },
+      {
+        zone: 'syafatan', zoneLabel: 'Asy-Syafatan (Dua Bibir)',
+        letters: 'ب  م  و', name: 'Ba, Mim, Wau',
+        sifat: 'Dua Bibir',
+        location: 'Kedua bibir merapat untuk Ba (ب) dan Mim (م), serta memonyong membentuk bulatan terbuka untuk Wau (و).',
+        howTo: 'Rapatkan bibir dengan mantap untuk ب (pantulkan saat sukun) & م; monyongkan kedua bibir dengan sempurna untuk و berharakat.',
+        mistake: 'Mengucapkan و kurang memonyongkan bibir sehingga terdengar datar.',
+        example: 'بِسْمِ اللَّهِ / وَالْعَصْرِ', speakText: 'بَ مَ وَ'
+      },
+      {
+        zone: 'khaisyum', zoneLabel: 'Al-Khaisyum (Hidung)',
+        letters: 'نّ  مّ', name: 'Ghunnah (Dengung Hidung)',
+        sifat: 'Dengung 2 Harakat',
+        location: 'Pangkal hidung bagian dalam (rongga hidung).',
+        howTo: 'Saat membaca نّ atau مّ bertasydid (serta hukum Idgham Bighunnah/Ikhfa), tahan suara dengung keluar melalui pangkal hidung selama 2 harakat.',
+        mistake: 'Membaca terlalu cepat tanpa menahan dengung 2 harakat.',
+        example: 'إِنَّا أَعْطَيْنَاكَ (QS. Al-Kautsar: 1)', speakText: 'إِنَّ عَمَّ'
+      }
+    ];
+
+    const MAKHRAJ_QUIZ = [
+      {
+        arabic: 'ع  ح',
+        question: "Di bagian manakah huruf 'Ain (ع) dan Ha (ح) keluar?",
+        hint: 'Perhatikan pembagian 3 area tenggorokan.',
+        options: ['Tengah tenggorokan', 'Pangkal tenggorokan', 'Ujung lidah & gusi atas', 'Dua bibir merapat'],
+        correct: 0,
+        explanation: "Huruf ع dan ح keluar dari tengah tenggorokan (Wasathul Halq). Sedangkan ء dan هـ dari pangkal tenggorokan, dan غ serta خ dari ujung tenggorokan."
+      },
+      {
+        arabic: 'ظ  ذ  ث',
+        question: 'Bagaimana posisi lidah yang benar saat mengucapkan Zha (ظ), Dzal (ذ), dan Tsa (ث)?',
+        hint: 'Jangan tertukar dengan huruf desis (ز / س).',
+        options: [
+          'Ujung lidah menyentuh ujung gigi seri atas',
+          'Ujung lidah berada di belakang gigi seri bawah',
+          'Pangkal lidah menempel langit-langit lunak',
+          'Tepi lidah menempel pada gigi geraham atas'
+        ],
+        correct: 0,
+        explanation: 'Huruf ظ, ذ, dan ث keluar dari ujung lidah yang menyentuh ujung (tepi) gigi seri atas, sehingga tidak boleh dibaca seperti ز atau س.'
+      },
+      {
+        arabic: 'ق',
+        question: 'Di manakah tempat keluarnya huruf Qaf (ق)?',
+        hint: 'Bedakan dengan huruf Kaf (ك).',
+        options: [
+          'Pangkal lidah paling belakang menempel langit-langit lunak',
+          'Tengah lidah terangkat ke langit-langit atas',
+          'Ujung tenggorokan bagian atas',
+          'Pangkal hidung bagian dalam'
+        ],
+        correct: 0,
+        explanation: 'Qaf (ق) keluar dari pangkal lidah paling belakang yang menempel pada langit-langit lunak (belakang), bersifat tebal (Tafkhim) dan memantul (Qalqalah) saat sukun.'
+      },
+      {
+        arabic: 'ف',
+        question: 'Bagaimana cara mengucapkan huruf Fa (ف) dengan tepat?',
+        hint: 'Termasuk kategori Asy-Syafatan.',
+        options: [
+          'Perut bibir bawah bagian dalam menempel pada ujung gigi seri atas',
+          'Kedua bibir merapat penuh lalu dilepas',
+          'Ujung lidah menekan gusi gigi seri atas',
+          'Bibir memonyong membentuk bulatan'
+        ],
+        correct: 0,
+        explanation: 'Huruf Fa (ف) keluar dari perut bibir bawah bagian dalam yang menyentuh ujung gigi seri atas, bukan merapatkan kedua bibir.'
+      },
+      {
+        arabic: 'ض',
+        question: 'Huruf hijaiyah manakah yang keluar dari tepi lidah menempel pada gigi geraham atas?',
+        hint: 'Memiliki sifat tebal dan Istithalah (memanjang).',
+        options: ['ض (Dhad)', 'د (Dal)', 'ط (Tha)', 'ص (Shad)'],
+        correct: 0,
+        explanation: 'Huruf Dhad (ض) keluar dari salah satu atau kedua tepi lidah yang menempel pada gigi geraham atas, dengan suara tebal dan tidak memantul saat sukun.'
+      },
+      {
+        arabic: 'ا  وْ  يْ',
+        question: 'Ketiga huruf mad (Alif, Wau sukun, Ya sukun) keluar dari makhraj mana?',
+        hint: 'Suaranya mengalir bebas tanpa hambatan.',
+        options: ['Al-Jauf (Rongga mulut & tenggorokan)', 'Al-Khaisyum (Pangkal hidung)', 'Al-Halq (Tenggorokan)', 'Asy-Syafatan (Dua bibir)'],
+        correct: 0,
+        explanation: 'Huruf Mad keluar dari Al-Jauf (rongga mulut dan tenggorokan) sehingga bacaannya dapat dipanjangkan dengan lancar tanpa dengung hidung.'
+      },
+      {
+        arabic: 'نّ  مّ',
+        question: 'Saat menahan suara dengung (Ghunnah) pada Nun dan Mim bertasydid, suara keluar dari...',
+        hint: 'Coba pegang pangkal hidung saat mendengung.',
+        options: ['Al-Khaisyum (Pangkal hidung)', 'Al-Jauf (Rongga mulut)', 'Tengah lidah', 'Pangkal tenggorokan'],
+        correct: 0,
+        explanation: 'Suara dengung (Ghunnah) keluar dari Al-Khaisyum (pangkal hidung bagian dalam) dan ditahan selama 2 harakat.'
+      },
+      {
+        arabic: 'ج  ش  ي',
+        question: 'Huruf Jim (ج), Syin (ش), dan Ya (ي) memiliki makhraj yang sama, yaitu...',
+        hint: 'Disebut juga huruf Syajariyah.',
+        options: ['Tengah lidah dengan langit-langit atas', 'Pangkal lidah dengan langit-langit lunak', 'Ujung lidah dengan gigi seri bawah', 'Ujung tenggorokan'],
+        correct: 0,
+        explanation: 'Ketiga huruf ج, ش, dan ي keluar dari bagian tengah lidah (Wasathul Lisan) yang diangkat ke langit-langit atas.'
+      },
+      {
+        arabic: 'غ  خ',
+        question: 'Di manakah tempat keluarnya huruf Ghain (غ) dan Kha (خ)?',
+        hint: 'Termasuk bagian atas tenggorokan.',
+        options: ['Ujung tenggorokan (bagian atas)', 'Tengah tenggorokan', 'Pangkal tenggorokan', 'Pangkal hidung'],
+        correct: 0,
+        explanation: 'Ghain (غ) dan Kha (خ) keluar dari ujung tenggorokan bagian atas (Adnal Halq) dekat akar lidah.'
+      },
+      {
+        arabic: 'ص  ز  س',
+        question: 'Apa ciri khas posisi lidah saat membaca huruf Shafir (ص, ز, س)?',
+        hint: 'Menghasilkan bunyi desis yang jernih.',
+        options: [
+          'Ujung lidah di belakang gigi seri bawah',
+          'Ujung lidah menjulur menyentuh ujung gigi seri atas',
+          'Ujung lidah menempel di langit-langit tengah',
+          'Tepi lidah menekan geraham bawah'
+        ],
+        correct: 0,
+        explanation: 'Huruf Shad (ص), Zai (ز), dan Sin (س) diucapkan dengan ujung lidah berada di balik gigi seri bawah agar suara berdesis melewati celah gigi.'
+      },
+      {
+        arabic: 'ط  د  ت',
+        question: 'Huruf Tha (ط), Dal (د), dan Ta (ت) keluar dari...',
+        hint: 'Satu kelompok makhraj yang dibedakan tebal-tipis dan pantulan.',
+        options: [
+          'Punggung ujung lidah menempel pada pangkal gigi seri atas',
+          'Tengah lidah menempel pada langit-langit',
+          'Pangkal lidah menempel pada langit-langit lunak',
+          'Bibir bawah menyentuh gigi seri atas'
+        ],
+        correct: 0,
+        explanation: 'Huruf ط, د, dan ت keluar dari punggung ujung lidah yang menempel pada gusi/pangkal gigi seri atas.'
+      },
+      {
+        arabic: 'ء  هـ',
+        question: 'Manakah pasangan huruf yang keluar dari pangkal tenggorokan (bagian terdalam)?',
+        hint: 'Dekat dengan pita suara/dada.',
+        options: ['ء dan هـ', 'ع dan ح', 'غ dan خ', 'ق dan ك'],
+        correct: 0,
+        explanation: 'Hamzah (ء) dan Ha besar (هـ) keluar dari pangkal tenggorokan (Aqshal Halq), bagian tenggorokan yang paling dalam.'
+      }
+    ];
+
+    function speakArabicLetter(text, label) {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'ar-SA';
+          utter.rate = 0.72;
+          window.speechSynthesis.speak(utter);
+          showToast(`Memutar pelafalan: ${label}`, 'emerald');
+          return;
+        } catch (e) {}
+      }
+      showToast('Perangkat/browser ini belum mendukung suara TTS Arab otomatis.', 'amber');
+    }
+
+    function renderMakhrajGuide() {
+      const summaryEl = document.getElementById('makhraj-zone-summary');
+      if (summaryEl) summaryEl.innerHTML = MAKHRAJ_ZONES[state.makhrajFilter] || MAKHRAJ_ZONES.all;
+
+      document.querySelectorAll('.makhraj-filter-btn').forEach(btn => {
+        const active = btn.dataset.makhraj === state.makhrajFilter;
+        btn.className = active
+          ? 'makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white shadow-sm transition'
+          : 'makhraj-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-sky-50 transition';
+      });
+
+      const grid = document.getElementById('makhraj-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const items = state.makhrajFilter === 'all'
+        ? MAKHRAJ_DATA
+        : MAKHRAJ_DATA.filter(m => m.zone === state.makhrajFilter);
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/40 p-4 space-y-2.5 shadow-sm hover:shadow-md transition';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">${item.zoneLabel}</span>
+              <h3 class="text-sm sm:text-base font-bold text-slate-800 mt-1">${item.name}</h3>
+              <span class="text-[11px] font-semibold text-amber-700">${item.sifat}</span>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <div class="font-arabic text-3xl sm:text-4xl text-sky-900 bg-white px-3 py-1 rounded-xl border border-sky-200/80 shadow-sm">${item.letters}</div>
+              <button type="button" class="speak-makhraj-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-600 hover:bg-sky-700 text-white transition">🔊 Dengar</button>
+            </div>
+          </div>
+          <div class="text-xs text-slate-700 space-y-1.5 pt-1 border-t border-slate-100">
+            <p><strong class="text-sky-900">Tempat Keluar:</strong> ${item.location}</p>
+            <p><strong class="text-emerald-800">Cara Membaca:</strong> ${item.howTo}</p>
+            <p class="text-rose-700"><strong>Hindari:</strong> ${item.mistake}</p>
+            <p class="pt-1 text-slate-600"><strong>Contoh:</strong> <span class="font-arabic text-lg text-slate-900">${item.example}</span></p>
+          </div>
+        `;
+        card.querySelector('.speak-makhraj-btn').addEventListener('click', () => {
+          speakArabicLetter(item.speakText, item.name);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function loadMakhrajQuestion() {
+      const idx = Math.floor(Math.random() * MAKHRAJ_QUIZ.length);
+      state.makhrajQuizItem = MAKHRAJ_QUIZ[idx];
+      state.makhrajAnswered = false;
+      renderMakhrajQuiz();
+    }
+
+    function renderMakhrajQuiz() {
+      const item = state.makhrajQuizItem;
+      if (!item) return;
+
+      document.getElementById('makhraj-quiz-arabic').textContent = item.arabic;
+      document.getElementById('makhraj-quiz-question').textContent = item.question;
+      document.getElementById('makhraj-quiz-hint').textContent = `Petunjuk: ${item.hint}`;
+
+      const feedback = document.getElementById('makhraj-quiz-feedback');
+      feedback.classList.add('hidden');
+      document.getElementById('makhraj-next-btn').classList.add('hidden');
+
+      const correctText = item.options[item.correct];
+      const shuffled = shuffleArray(item.options);
+
+      const container = document.getElementById('makhraj-quiz-options');
+      container.innerHTML = '';
+
+      shuffled.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tile-3d text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 transition flex items-start gap-3';
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-sky-100 text-sky-800 font-bold text-xs flex items-center justify-center">${String.fromCharCode(65 + idx)}</span>
+          <span class="text-sm font-semibold text-slate-800 leading-snug">${optText}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (state.makhrajAnswered) return;
+          state.makhrajAnswered = true;
+          const isCorrect = optText === correctText;
+          if (isCorrect) {
+            playSuccessSound();
+            addScore(10);
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            feedback.className = 'rounded-xl p-4 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1';
+            feedback.innerHTML = `<strong>MasyaAllah, tepat! (+10 Poin)</strong><p class="text-xs leading-relaxed">${item.explanation}</p>`;
+          } else {
+            playErrorSound();
+            resetStreak();
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-rose-400', 'bg-rose-50');
+            feedback.className = 'rounded-xl p-4 text-sm bg-rose-50 border border-rose-200 text-rose-900 space-y-1';
+            feedback.innerHTML = `<strong>Kurang tepat.</strong> Jawaban yang benar adalah <strong>${correctText}</strong>.<p class="text-xs leading-relaxed">${item.explanation}</p>`;
+          }
+          feedback.classList.remove('hidden');
+          document.getElementById('makhraj-next-btn').classList.remove('hidden');
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderMakhraj() {
+      const guideEl = document.getElementById('makhraj-guide-area');
+      const quizEl = document.getElementById('makhraj-quiz-area');
+      const skipBtn = document.getElementById('makhraj-skip-btn');
+      if (state.makhrajSubmode === 'guide') {
+        guideEl.classList.remove('hidden');
+        quizEl.classList.add('hidden');
+        skipBtn.classList.add('hidden');
+        renderMakhrajGuide();
+      } else {
+        guideEl.classList.add('hidden');
+        quizEl.classList.remove('hidden');
+        skipBtn.classList.remove('hidden');
+        if (!state.makhrajQuizItem) loadMakhrajQuestion();
+      }
+    }
+
+    // =========================================================================
     // 10. TAB SWITCHING & EVENT LISTENERS
     // =========================================================================
     function switchTab(tabName) {
       state.activeTab = tabName;
       playClickSound();
 
+      const activeStyles = {
+        arrange: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-600/20',
+        continue: 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-md shadow-teal-600/20',
+        fill: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/20',
+        write: 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20',
+        tajwid: 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-md shadow-rose-600/20',
+        makhraj: 'bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md shadow-sky-600/20',
+        mushaf: 'bg-gradient-to-r from-emerald-700 to-amber-600 text-white shadow-md shadow-emerald-700/20'
+      };
+      const hoverStyles = {
+        arrange: 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800',
+        continue: 'text-slate-600 hover:bg-teal-50 hover:text-teal-800',
+        fill: 'text-slate-600 hover:bg-amber-50 hover:text-amber-800',
+        write: 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-800',
+        tajwid: 'text-slate-600 hover:bg-rose-50 hover:text-rose-800',
+        makhraj: 'text-slate-600 hover:bg-sky-50 hover:text-sky-800',
+        mushaf: 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-800'
+      };
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tabName;
+        const t = btn.dataset.tab;
+        const isActive = t === tabName;
         btn.className = isActive
-          ? 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-emerald-800 text-white shadow-sm'
-          : 'tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50';
+          ? `tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${activeStyles[t] || activeStyles.arrange}`
+          : `tab-btn shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${hoverStyles[t] || hoverStyles.arrange}`;
       });
 
       document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
@@ -2075,6 +2616,8 @@
 
       if (tabName === 'write') {
         setTimeout(resizeCanvas, 20);
+      } else if (tabName === 'makhraj') {
+        renderMakhraj();
       } else if (tabName === 'mushaf') {
         renderMushaf();
       }
@@ -2240,6 +2783,28 @@
       document.getElementById('tajwid-play-btn').addEventListener('click', () => {
         if (state.tajwidItem) playAyahMurottal(state.tajwidItem.surah, state.tajwidItem.ayah, false);
       });
+
+      // Mode 4C: Makhorijul Huruf controls
+      document.getElementById('makhraj-submode-guide').addEventListener('click', () => {
+        state.makhrajSubmode = 'guide';
+        document.getElementById('makhraj-submode-guide').className = 'px-3 py-1.5 rounded-lg bg-white text-sky-800 shadow-sm transition';
+        document.getElementById('makhraj-submode-quiz').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        renderMakhraj();
+      });
+      document.getElementById('makhraj-submode-quiz').addEventListener('click', () => {
+        state.makhrajSubmode = 'quiz';
+        document.getElementById('makhraj-submode-quiz').className = 'px-3 py-1.5 rounded-lg bg-white text-sky-800 shadow-sm transition';
+        document.getElementById('makhraj-submode-guide').className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        renderMakhraj();
+      });
+      document.querySelectorAll('.makhraj-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.makhrajFilter = btn.dataset.makhraj;
+          renderMakhrajGuide();
+        });
+      });
+      document.getElementById('makhraj-skip-btn').addEventListener('click', loadMakhrajQuestion);
+      document.getElementById('makhraj-next-btn').addEventListener('click', loadMakhrajQuestion);
 
       // Latin & Translation toggles
       document.getElementById('toggle-latin').addEventListener('change', (e) => {
